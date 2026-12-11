@@ -429,13 +429,13 @@ function renderExp(){
     if(Math.abs(x.dAr)>=1)out.push(`средняя площадь лота ${x.dAr>0?"выросла":"снизилась"} на ${f1(Math.abs(x.dAr))} м²`);
     const s0=out.join("; ");return s0.charAt(0).toUpperCase()+s0.slice(1)};
   const top=[...ch].sort((a,b)=>b.d-a.d),bs=ch.filter(x=>x.p===0);
-  const nReal=ch.filter(x=>["u","d","m"].includes(verdictOf(x)[0])).length,nStr=ch.filter(x=>verdictOf(x)[0]==="s").length;
+  const chR=ch.filter(x=>["u","d","m"].includes(verdictOf(x)[0])),chS=ch.filter(x=>verdictOf(x)[0]==="s"),nReal=chR.length,nStr=chS.length,chNm=x=>P[x.p]+(ch.filter(y=>y.p===x.p).length>1?" "+FN[x.f].toLowerCase():"");
   let tchg=`<thead><tr><th>Проект</th><th>Отделка</th><th>${hasPrev?mL(snapM(ps)):""}, тыс./м²</th><th>${mL(snapM(s))}, тыс./м²</th><th>Изменение средней</th><th>Прайс тех же лотов</th><th>Эффект структуры</th><th>Вывод</th><th>Что произошло</th></tr></thead><tbody>`;
   for(const x of ch){const [vc,vt]=verdictOf(x);tchg+=`<tr class="${x.p===0?"me":""}"><td>${P[x.p]}</td><td class="muted" style="text-align:left">${FN[x.f]}</td><td>${f0(x.pv/1000)}</td><td>${f0(x.c/1000)}</td><td class="${cls(x.d)}">${pc(x.d,1)}</td><td class="${cls(x.dSame)}">${x.dSame==null?"—":pc(x.dSame,1)}</td><td class="${cls(x.mix)}">${x.mix==null?"—":pc(x.mix,1)}</td><td style="text-align:left"><span class="vpill ${vc}">${vt}</span></td><td class="cmt">${commentOf(x)}</td></tr>`}
   tchg+="</tbody>";
   h+=slide("Экспозиция: изменение цены за месяц",date,
    `${ch.length?note([`Наибольший рост — ${P[top[0].p]} ${FN[top[0].f].toLowerCase()} (${pc(top[0].d,1)}); наибольшее снижение — ${P[top.at(-1).p]} ${FN[top.at(-1).f].toLowerCase()} (${pc(top.at(-1).d,1)})`,
-      `Реальное изменение прайса (те же лоты) — в ${nReal} из ${ch.length} позиций, изменение только за счёт структуры экспозиции — в ${nStr}`,
+      `Реальное изменение прайса (те же лоты) — в ${nReal} из ${ch.length} позиций${nReal?": "+chR.map(x=>chNm(x)+" "+pc(x.dSame,1)).join(", "):""}; изменение только за счёт структуры экспозиции — в ${nStr}${nStr?": "+chS.map(chNm).join(", "):""}`,
       bs.length?`Бестселлер: ${bs.map(x=>FN[x.f].toLowerCase()+" "+pc(x.d,1)+" — "+verdictOf(x)[1].toLowerCase()+(x.dSame!=null?` (прайс тех же лотов ${pc(x.dSame,1)}, структура ${pc(x.mix,1)})`:"")).join(", ")}`:"Бестселлер: нет данных для сравнения"]):""}
     <details class="more" data-det="pchg"${S.det.pchg?" open":""}><summary>Подробнее: что стоит за изменением цены по каждому проекту</summary>
      <div class="ct" style="font-weight:500;color:var(--muted);margin-bottom:6px">«Прайс тех же лотов» — как изменилась цена лотов, которые были в продаже в обоих срезах. «Эффект структуры» — вклад ушедших и новых лотов в изменение средней цены</div>
